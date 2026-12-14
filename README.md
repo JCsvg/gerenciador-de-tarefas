@@ -1,0 +1,77 @@
+# Ritmo | Gerenciador de tarefas
+
+Organize o trabalho em três colunas, filtre o que vence hoje e acompanhe quantas tarefas já foram concluídas.
+
+Ruby 4.0.10, Rails 8.1, TypeScript, Tailwind CSS 4, Vite e PostgreSQL 17.
+
+![Tela inicial de Ritmo | Gerenciador de tarefas](docs/inicio.png)
+
+## Execução com Docker
+
+Use Docker Compose e OpenSSL. Na raiz do clone, rode uma vez `sh configure` para gerar o arquivo local `.env` com valores aleatórios. O script preserva um arquivo existente.
+
+```bash
+git clone https://github.com/JCsvg/gerenciador-de-tarefas.git
+cd gerenciador-de-tarefas
+sh configure
+docker compose up --build
+```
+
+Abra [localhost:8103](http://localhost:8103). Aguarde as migrações e os dados iniciais. Para parar sem perder dados, rode `docker compose down`.
+
+## Guia de uso e leitura do código
+
+### Experimente
+
+1. Clique em **Nova tarefa**, escolha categoria, prioridade e prazo. A tarefa aparece na etapa selecionada.
+2. Busque pelo título, categoria ou descrição e combine a busca com os filtros de prioridade e prazo.
+3. Arraste o cartão para outra coluna ou use as setas do cartão. A barra de progresso considera todas as tarefas, inclusive as ocultas por filtros.
+4. Abra o título para editar ou excluir. A exclusão pede confirmação.
+
+### O que acontece ao mover um cartão?
+
+A função `sync` no [cliente](web/main.ts) envia a etapa e a versão do cartão. O [controller](api/app/controllers/tasks_controller.rb) restringe os campos aceitos e o [model](api/app/models/task.rb) valida o conteúdo. A [migração](api/db/migrate/001_create_tasks.rb) também restringe os estados no banco.
+
+Abra o mesmo cartão em duas abas. Salve a primeira e depois a segunda. O Active Record compara `lock_version` ao atualizar. Se a versão ficou antiga, o servidor devolve 409. Recarregue para recuperar o texto mais recente.
+
+| Método | Rota | Resultado |
+|---|---|---|
+| GET | /api/v1/tasks | Lista por prazo |
+| POST | /api/v1/tasks | Cria e responde 201 |
+| PATCH | /api/v1/tasks/:id | Atualiza com lock_version |
+| DELETE | /api/v1/tasks/:id | Exclui com lock_version e responde 204 |
+
+```bash
+curl -X POST http://localhost:8103/api/v1/tasks -H 'Content-Type: application/json' -d '{"title":"Revisar PR","category":"Estudo","priority":"Alta","status":"todo"}'
+```
+
+Os [testes de integração](api/test/tasks_test.rb) cobrem o ciclo de vida, dados inválidos e edição concorrente. O quadro é individual, sem autenticação. Mantenha o servidor em localhost.
+
+![Detalhe da interface](docs/detalhe.png)
+
+<details><summary>Versão para celular</summary>
+
+<img src="docs/mobile.png" width="320" alt="Interface em 360 pixels">
+
+</details>
+
+## Desenvolvimento local
+
+Use o mesmo `.env`. Pare a execução completa antes de iniciar o modo local. O mise lê as versões em [mise.toml](mise.toml). O banco de desenvolvimento fica em localhost:58503. A interface local usa [localhost:5175](http://localhost:5175).
+
+```bash
+mise trust
+mise install
+mise run setup
+mise run dev
+```
+
+Em outro terminal, execute `mise run lint` e `mise run test`. Para isolar uma falha, rode `mise run backend` ou `mise run frontend`. Os testes de banco usam uma base separada com sufixo `_test`. A tarefa `mise run db:reset` apaga o volume deste projeto e recria os exemplos.
+
+## Como revisar mudanças
+
+Abra uma issue com o comportamento esperado. Crie uma branch como `feat/3-filtro` ou `fix/4-validacao`. Separe os commits por intenção, por exemplo `test: cobre entrada inválida` e `fix: valida os dados antes de salvar`. Abra um pull request para `main`, vincule a issue com `Closes #3` e confira o diff.
+
+Considere a mudança pronta quando o fluxo principal e o caso de erro passarem, a documentação refletir a interface e as verificações do [CI](.github/workflows/ci.yml) estiverem verdes.
+
+Implementação de referência para estudo, desenvolvida com assistência de IA.
