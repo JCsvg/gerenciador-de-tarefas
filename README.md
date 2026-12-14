@@ -1,10 +1,10 @@
-# Ritmo | Gerenciador de tarefas
+# Ritmo - Gerenciador de tarefas
 
 Organize o trabalho em três colunas, filtre o que vence hoje e acompanhe quantas tarefas já foram concluídas.
 
 Ruby 4.0.10, Rails 8.1, TypeScript, Tailwind CSS 4, Vite e PostgreSQL 17.
 
-![Tela inicial de Ritmo | Gerenciador de tarefas](docs/inicio.png)
+![Tela inicial de Ritmo - Gerenciador de tarefas](docs/inicio.png)
 
 ## Execução com Docker
 

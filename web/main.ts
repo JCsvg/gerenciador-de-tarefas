@@ -50,8 +50,8 @@ const escape = (s: string) => {
 };
 let tasks: Task[] = [];
 get("#root").innerHTML = `
-<header class="bg-white border-b border-slate-200"><div class="max-w-7xl mx-auto px-6 h-18 flex items-center gap-3"><div class="rounded-xl bg-violet-700 text-white p-2">${icon("columns-3")}</div><b class="text-xl tracking-tight">Ritmo</b><span class="ml-5 border-l border-slate-200 pl-6 text-sm text-slate-500">Espaço pessoal</span><span class="ml-auto hidden md:block text-sm text-slate-600">${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</span></div></header>
-<main class="max-w-7xl mx-auto p-6 md:pt-11"><div class="flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-3xl font-bold tracking-tight">Minhas tarefas</h1><p class="text-slate-500 mt-2 text-sm" id="summary"></p></div><button id="add" class="primary">${icon("plus")} Nova tarefa</button></div>
+<header class="bg-[#f4efff] border-b border-slate-200"><div class="max-w-7xl mx-auto px-6 h-18 flex items-center gap-3"><div class="rounded-xl bg-violet-700 text-white p-2">${icon("columns-3")}</div><b class="text-base sm:text-xl tracking-tight">Ritmo - Gerenciador de tarefas</b><span class="ml-auto hidden md:block text-sm text-slate-600">${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</span></div></header>
+<main class="max-w-7xl mx-auto p-6 md:pt-11"><div class="flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-3xl font-bold tracking-tight">Minhas tarefas</h1><p class="text-slate-600 mt-2 text-sm" id="summary"></p></div><button id="add" class="primary">${icon("plus")} Nova tarefa</button></div>
 <div class="h-1.5 bg-slate-200 rounded-full mt-6"><div class="h-full rounded-full bg-violet-600" id="progress"></div></div>
 <div class="flex flex-wrap gap-3 my-7"><input type="search" class="grow max-w-xs" placeholder="Buscar tarefas..." aria-label="Buscar tarefas" id="search"><select id="priority" aria-label="Prioridade"><option value="">Todas as prioridades</option><option>Alta</option><option>Média</option><option>Baixa</option></select><select id="filter" aria-label="Prazo"><option value="">Todos os prazos</option><option>Hoje</option><option>Atrasadas</option></select></div>
 <p id="error" role="alert" class="text-red-700"></p>
@@ -86,19 +86,19 @@ function draw() {
   get("#board").innerHTML = keys
     .map((stage, i) => {
       const list = visible.filter((t) => t.status === stage);
-      return `<section class="lane" data-stage="${stage}"><div class="flex items-center gap-2 px-2 py-1"><span class="rounded-full size-2.5 ${stagesColor[i]}"></span><b>${stages[stage]}</b><small class="bg-white px-2 rounded-lg">${list.length}</small><button class="ml-auto" aria-label="Adicionar em ${stages[stage]}">${icon("plus")}</button></div>
+      return `<section class="lane" data-stage="${stage}"><div class="flex items-center gap-2 px-2 py-1"><span class="rounded-full size-2.5 ${stagesColor[i]}"></span><b>${stages[stage]}</b><small class="bg-[#f4efff] px-2 rounded-lg">${list.length}</small><button class="ml-auto" aria-label="Adicionar em ${stages[stage]}">${icon("plus")}</button></div>
  ${
    list
      .map(
        (
          t,
        ) => `<article draggable="true" class="card" data-id="${t.id}"><div class="flex items-center justify-between gap-2 text-xs font-semibold"><span class="bg-violet-50 text-violet-800 px-2 py-1 rounded-md">${escape(t.category)}</span><span class="${t.priority === "Alta" ? "text-rose-700" : t.priority === "Média" ? "text-amber-700" : "text-teal-700"}">${escape(t.priority)}</span></div>
- <button class="text-left font-semibold mt-4 ${i === 2 ? "line-through text-slate-500" : ""}">${escape(t.title)}</button><p class="text-sm mt-1 text-slate-500">${escape(t.notes || "")}</p>
- <div class="flex items-center gap-2 border-t border-slate-100 pt-3 mt-4 text-xs text-slate-500">${icon("calendar-days")}${t.due_on === today ? "Hoje" : (t.due_on?.split("-").reverse().join("/") ?? "Sem prazo")}<div class="ml-auto"></div>
+ <button class="text-left font-semibold mt-4 ${i === 2 ? "line-through text-slate-600" : ""}">${escape(t.title)}</button><p class="text-sm mt-1 text-slate-600">${escape(t.notes || "")}</p>
+ <div class="flex items-center gap-2 border-t border-slate-100 pt-3 mt-4 text-xs text-slate-600">${icon("calendar-days")}${t.due_on === today ? "Hoje" : (t.due_on?.split("-").reverse().join("/") ?? "Sem prazo")}<div class="ml-auto"></div>
  ${i > 0 ? '<button data-step="-1" aria-label="Voltar etapa">' + icon("arrow-left") + "</button>" : ""}
  ${i < 2 ? '<button data-step="1" aria-label="Avançar etapa" class="bg-violet-50 text-violet-700 p-1 rounded-lg">' + icon(i ? "check" : "arrow-right") + "</button>" : ""}</div></article>`,
      )
-     .join("") || '<p class="p-4 text-slate-500">Nenhuma tarefa</p>'
+     .join("") || '<p class="p-4 text-slate-600">Nenhuma tarefa</p>'
  }</section>`;
     })
     .join("");
