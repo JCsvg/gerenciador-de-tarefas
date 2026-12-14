@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@source "./main.ts";
+body {
+  @apply bg-[#f6f6fa] text-slate-900 antialiased;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  @apply transition hover:brightness-95;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+}
+input,
+textarea,
+select {
+  @apply border border-slate-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-violet-500;
+}
+label {
+  @apply grid gap-1 text-sm font-semibold;
+}
+dialog {
+  @apply m-auto w-[min(440px,96vw)] p-7 rounded-3xl shadow-xl;
+}
+dialog::backdrop {
+  background: #14183288;
+}
+.primary {
+  @apply bg-violet-700 rounded-xl text-white font-semibold px-4 py-2.5 text-sm;
+}
+.lane {
+  @apply rounded-2xl p-3 bg-[#ececf3] space-y-3 min-h-40;
+}
+.card {
+  @apply bg-white shadow-sm rounded-xl p-5 text-left w-full hover:shadow-md cursor-pointer break-words;
+}
