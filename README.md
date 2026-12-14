@@ -1,6 +1,6 @@
 # Ritmo - Gerenciador de tarefas
 
-Organize o trabalho em três colunas, filtre o que vence hoje e acompanhe quantas tarefas já foram concluídas.
+Consulte os prazos na agenda ou organize o trabalho em três colunas, filtre o que vence hoje e acompanhe quantas tarefas já foram concluídas.
 
 Ruby 4.0.10, Rails 8.1, TypeScript, Tailwind CSS 4, Vite e PostgreSQL 17.
 
@@ -23,9 +23,9 @@ Abra [localhost:8103](http://localhost:8103). Aguarde as migrações e os dados 
 
 ### Experimente
 
-1. Clique em **Nova tarefa**, escolha categoria, prioridade e prazo. A tarefa aparece na etapa selecionada.
-2. Busque pelo título, categoria ou descrição e combine a busca com os filtros de prioridade e prazo.
-3. Arraste o cartão para outra coluna ou use as setas do cartão. A barra de progresso considera todas as tarefas, inclusive as ocultas por filtros.
+1. Clique em **Nova tarefa**, escolha categoria, prioridade e prazo. Em **Agenda**, o círculo à esquerda conclui ou reabre a tarefa.
+2. Busque pelo título, categoria ou descrição e combine a busca com os filtros de categoria, prioridade e prazo.
+3. Em **Quadro**, arraste o cartão para outra coluna ou use as setas do cartão. O disco de progresso considera todas as tarefas, inclusive as ocultas por filtros.
 4. Abra o título para editar ou excluir. A exclusão pede confirmação.
 
 ### O que acontece ao mover um cartão?
@@ -47,11 +47,11 @@ curl -X POST http://localhost:8103/api/v1/tasks -H 'Content-Type: application/js
 
 Os [testes de integração](api/test/tasks_test.rb) cobrem o ciclo de vida, dados inválidos e edição concorrente. O quadro é individual, sem autenticação. Mantenha o servidor em localhost.
 
-![Detalhe da interface](docs/detalhe.png)
+![Quadro de tarefas por etapa](docs/detalhe.png)
 
 <details><summary>Versão para celular</summary>
 
-<img src="docs/mobile.png" width="320" alt="Interface em 360 pixels">
+<img src="docs/mobile.png" width="320" alt="Agenda por prazo em 360 pixels">
 
 </details>
 
