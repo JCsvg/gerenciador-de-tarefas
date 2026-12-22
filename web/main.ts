@@ -1,3 +1,4 @@
+import { focusPanel } from "./focus";
 import {
   createIcons,
   Columns3,
@@ -20,7 +21,7 @@ import {
 import "./style.css";
 const stages = { todo: "A fazer", doing: "Em andamento", done: "Concluídas" };
 type Stage = keyof typeof stages;
-type Task = {
+export type Task = {
   id: number;
   title: string;
   notes: string;
@@ -89,6 +90,7 @@ get("#root").innerHTML = `
 <label>Prazo<input type="date" name="due_on"></label><label>Prioridade<select name="priority"><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
 <label>Etapa<select name="status">${keys.map((k) => '<option value="' + k + '">' + stages[k] + "</option>").join("")}</select></label>
 <p role="alert" class="text-red-700"></p><div class="flex justify-between"><button type="button" id="delete" class="text-red-700">${icon("trash-2")} Excluir</button><button class="primary">Salvar tarefa</button></div></form></dialog>`;
+const updateFocus = focusPanel();
 const dialog = get<HTMLDialogElement>("dialog");
 const form = get<HTMLFormElement>("form");
 const value = (id: string) => get<HTMLInputElement>("#" + id).value;
@@ -224,6 +226,13 @@ async function sync(method = "GET", task?: Task, data?: object) {
   const error = get(dialog.open ? "dialog p" : "#error");
   error.textContent = "";
   try {
+    if (import.meta.env.MODE === "demo") {
+      tasks = (await import("./demo")).demoTasks(method, task, data);
+      dialog.close();
+      updateFocus(tasks);
+      draw();
+      return;
+    }
     const res = await fetch("/api/v1/tasks" + (task ? "/" + task.id : ""), {
       method,
       headers: { "Content-Type": "application/json" },
@@ -238,6 +247,7 @@ async function sync(method = "GET", task?: Task, data?: object) {
       return await sync();
     }
     tasks = await res.json();
+    updateFocus(tasks);
     draw();
   } catch (e) {
     error.textContent = String(e);
