@@ -39,6 +39,16 @@ test("mantém o foco pausado, registra cada ciclo uma vez e oferece pausa longa"
   }
   assert.equal(await p.locator("#entries li").count(), 4);
   assert.match(await p.innerText("#phase"), /longa/);
+  await p.locator(".studio summary").click();
+  assert.equal(await p.locator("#hours span").count(),24);
+  await p.locator("#agenda input").first().fill("60");
+  await p.locator("#budget").fill("100");
+  await p.click("#mini");
+  assert.equal(await p.locator(".focus-panel.mini").count(),1);
+  await p.click("#mini");
+  await p.click("#ambient");
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator("body.ambient").count(),0);
   await p.setViewportSize({ width: 360, height: 800 });
   assert.equal(
     await p.evaluate(() => document.documentElement.scrollWidth),

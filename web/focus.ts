@@ -1,3 +1,4 @@
+import { studio } from "./studio";
 import type { Task } from "./main";
 import "./focus.css";
 type Session = {
@@ -90,11 +91,13 @@ export function focusPanel() {
   const durations = panel.querySelector<HTMLElement>(".durations")!;
   let state = load(),
     shownDay = "";
+  const report = studio(panel, history, () => state, key);
   const full = () => state.lengths[state.phase] * 60000;
   function save() {
     localStorage.setItem(key, JSON.stringify(state));
   }
   function calendar() {
+    report();
     const now = new Date();
     shownDay = day(now);
     const groups = new Map<string, Session[]>();
@@ -289,6 +292,7 @@ export function focusPanel() {
     if (state.end || shownDay !== day(new Date())) tick();
   }, 500);
   return (tasks: Task[]) => {
+    report(tasks);
     const old = choose.value;
     choose.length = 1;
     for (const task of tasks.filter(
