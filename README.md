@@ -1,14 +1,31 @@
 # Ritmo - Gerenciador de tarefas
 
-[**Abrir demo**](https://jcsvg.github.io/gerenciador-de-tarefas/) · Pomodoro e calendário de foco
+[**Abrir demo**](https://jcsvg.github.io/gerenciador-de-tarefas/), com Pomodoro, calendário de foco e planejamento da semana.
 
 Consulte os prazos na agenda ou organize o trabalho em três colunas, filtre o que vence hoje e acompanhe quantas tarefas já foram concluídas.
 
 Ruby 4.0.10, Rails 8.1, TypeScript, Tailwind CSS 4, Vite e PostgreSQL 17.
 
-[![Ritmo · Pomodoro e calendário de foco](docs/demo.png)](https://jcsvg.github.io/gerenciador-de-tarefas/)
+[![Ritmo, toca-discos com Pomodoro e calendário de foco](docs/demo.png)](https://jcsvg.github.io/gerenciador-de-tarefas/)
 
-[Tela inicial da versão local](docs/inicio.png)
+[Tela inicial](docs/inicio.png)
+
+## Foco e planejamento
+
+O visual segue um toca-discos e o encarte de um LP: a contagem fica no gabinete, o braço avança pelo disco durante a sessão e as tarefas da agenda são numeradas como faixas.
+
+| Recurso | O que faz |
+|---|---|
+| Pomodoro por tarefa | Durações configuráveis, pausa longa a cada 4 ciclos e contagem que sobrevive ao recarregamento |
+| Ritmo de foco | 52 semanas em quadrados, como o gráfico de contribuições do GitHub, com as sessões de cada dia |
+| Retrospectiva | Ano ou mês: tempo, hora e dia da semana mais produtivos, sequência, categorias, conquistas e meta semanal |
+| Estimado e realizado | Minutos previstos contra feitos, com sugestão pela mediana de tarefas anteriores |
+| Semana planejada | Distribui os ciclos em 7 dias por prazo e prioridade, contando as pausas |
+| Estudar juntos | Um link leva a mesma hora de término, e quem abre pode entrar na contagem |
+| Janela flutuante | Fica sobre as outras abas nos navegadores com Document Picture-in-Picture (Chrome e Edge). Nos demais, o painel fica fixo na página |
+| Ambiente | Tela de concentração com chuva, cafeteria, biblioteca ou música, gerados no navegador |
+
+As sessões, estimativas e a meta ficam no `localStorage`. O link de estudo não usa servidor, então tarefas e pausas são de cada pessoa. As regras de planejamento estão em [plan.ts](web/plan.ts), com [testes](web/plan.test.mjs).
 
 ## Execução com Docker
 

@@ -63,7 +63,7 @@ const escape = (s: string) => {
 };
 let tasks: Task[] = [];
 get("#root").innerHTML = `
-<header><div class="wordmark">${icon("audio-lines")} Ritmo</div><span>Gerenciador de tarefas</span>
+<header><div class="wordmark">${icon("audio-lines")} Ritmo</div><span>Tarefas em faixas, foco em rotação</span>
 <button id="add" class="primary">${icon("plus")} Nova tarefa</button></header>
 <main>
  <aside>
