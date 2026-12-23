@@ -7,13 +7,15 @@
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "demo": "vite build --mode demo --base ./ --outDir build/demo",
-    "test": "npm run demo && node --test focus.test.mjs"
+    "test": "npm run demo && node --test --test-concurrency=1 plan.test.mjs focus.test.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/big-shoulders-display": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "lucide": "^1.91.0",
     "prettier": "^3.10.3",

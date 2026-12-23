@@ -6,6 +6,7 @@ type Session = {
   minutes: number;
   title: string;
   id: number | null;
+  category?: string;
 };
 type Clock = {
   phase: number;
@@ -15,39 +16,64 @@ type Clock = {
   task: string;
   id: number | null;
   lengths: number[];
+  span?: number;
   log: Session[];
 };
 const demo = import.meta.env.MODE === "demo";
 const key = "ritmo-focus-1" + (demo ? "-demo" : "");
 const day = (date: Date) => date.toLocaleDateString("sv-SE");
 const phases = ["Foco", "Pausa curta", "Pausa longa"];
+// Histórico de exemplo: tarefas antigas com 1 a 6 ciclos, mais poucas sessões das atuais.
 function sampleHistory() {
   const log: Session[] = [];
   const now = new Date();
-  for (let i = 350; i > 0; i--) {
-    const date = new Date(
+  const at = (back: number, hour: number, minute = 0) =>
+    new Date(
       now.getFullYear(),
       now.getMonth(),
-      now.getDate() - i,
-      9,
+      now.getDate() - back,
+      hour,
+      minute,
     );
+  const subjects = [
+    ["Ler artigo", "Estudo"],
+    ["Ajustar layout", "Design"],
+    ["Entregar módulo", "Projeto"],
+  ];
+  let task = 1,
+    left = 0;
+  for (let i = 350; i > 0; i--) {
+    const date = at(i, 8 + ((i * 7) % 11));
     const n =
       date.getDay() === 0
         ? 0
         : Math.floor(5 * Math.pow(Math.sin(i * 15.47), 4));
-    for (let j = 0; j < n; j++)
+    for (let j = 0; j < n; j++) {
+      if (!left) left = 1 + (++task % 6);
+      left--;
+      const [name, category] = subjects[task % 3];
       log.push({
         end: date.getTime() + j * 1800000,
         minutes: 25,
-        title: [
-          "Estudar grafos",
-          "Preparar apresentação",
-          "Revisar fluxo de cadastro",
-        ][j % 3],
-        id: [2, 3, 1][j % 3],
+        title: name + " " + task,
+        id: null,
+        category,
       });
+    }
   }
-  return log;
+  for (const [back, id, title, category] of [
+    [2, 2, "Estudar grafos", "Estudo"],
+    [1, 2, "Estudar grafos", "Estudo"],
+    [1, 3, "Preparar apresentação", "Projeto"],
+  ] as const)
+    log.push({
+      end: at(back, 20, id * 10).getTime(),
+      minutes: 25,
+      title,
+      id,
+      category,
+    });
+  return log.sort((a, b) => a.end - b.end);
 }
 function load(): Clock {
   const raw = localStorage.getItem(key);
@@ -78,7 +104,7 @@ export function focusPanel() {
   history.className = "activity";
   document.querySelector(".filters")!.before(history);
   history.innerHTML = `<div class="focus-title"><b>Ritmo de foco</b><span id="stats"></span></div>
- <div class="scroll-days"><div id="days"></div></div>
+ <div class="scroll-days"><div class="calendar"><div id="months" aria-hidden="true"></div><div id="weeknames" aria-hidden="true"><span>Seg</span><span></span><span>Qua</span><span></span><span>Sex</span><span></span><span></span></div><div id="days"></div></div></div>
  <div class="legend">Últimas 52 semanas <span>Menos <i></i><i></i><i></i><i></i><i></i> Mais</span></div>
  <details><summary id="day-title"></summary><ul id="entries"></ul></details>
  <small>Histórico neste navegador${demo ? " · Inclui sessões de exemplo" : ""}</small>`;
@@ -90,8 +116,24 @@ export function focusPanel() {
   const config = el<HTMLButtonElement>("config");
   const durations = panel.querySelector<HTMLElement>(".durations")!;
   let state = load(),
-    shownDay = "";
-  const report = studio(panel, history, () => state, key);
+    shownDay = "",
+    known: Task[] = [];
+  const title = document.title;
+  const report = studio(
+    panel,
+    history,
+    () => state,
+    key,
+    (end) => {
+      state.id = Number(choose.value) || null;
+      state.task = choose.selectedOptions[0]?.textContent || "Foco livre";
+      state.end = end;
+      state.span = Math.max(1, Math.round((end - Date.now()) / 60000));
+      state.remaining = 0;
+      save();
+      render();
+    },
+  );
   const full = () => state.lengths[state.phase] * 60000;
   function save() {
     localStorage.setItem(key, JSON.stringify(state));
@@ -116,10 +158,28 @@ export function focusPanel() {
     );
     start.setDate(start.getDate() - 51 * 7 - ((start.getDay() + 6) % 7));
     let count = 0,
-      minutes = 0;
+      minutes = 0,
+      month = -1,
+      index = 0;
+    el("months").replaceChildren();
     for (; day(start) <= shownDay; start.setDate(start.getDate() + 1)) {
       const date = day(start),
         list = groups.get(date) || [];
+      if (index % 7 === 0) {
+        const label = document.createElement("span");
+        const sunday = new Date(start);
+        sunday.setDate(sunday.getDate() + 6);
+        if (sunday.getMonth() !== month) {
+          month = sunday.getMonth();
+          // O primeiro mês costuma ocupar uma coluna só, sem espaço para o nome.
+          if (index || sunday.getDate() <= 14)
+            label.textContent = sunday
+              .toLocaleDateString("pt-BR", { month: "short" })
+              .replace(".", "");
+        }
+        el("months").append(label);
+      }
+      index++;
       const total = list.reduce((n, s) => n + s.minutes, 0);
       count += list.length;
       minutes += total;
@@ -186,16 +246,31 @@ export function focusPanel() {
       "h " +
       (minutes % 60) +
       "min";
-    grid.parentElement!.scrollLeft = grid.scrollWidth;
+    const scroller = grid.closest(".scroll-days")!;
+    scroller.scrollLeft = scroller.scrollWidth;
   }
   function render() {
     const active = !!(state.end || state.remaining);
     const left = Math.ceil(
       (state.end ? state.end - Date.now() : state.remaining || full()) / 1000,
     );
-    el("clock").textContent = [Math.floor(left / 60), left % 60]
+    const shown = [Math.floor(left / 60), left % 60]
       .map((n) => String(Math.max(0, n)).padStart(2, "0"))
       .join(":");
+    el("clock").textContent = shown;
+    document.title = state.end
+      ? shown + " · " + phases[state.phase] + " | Ritmo"
+      : title;
+    // O braço do toca-discos avança pelos sulcos junto com a sessão.
+    const span = (state.phase ? state.lengths[state.phase] : state.span) || 1;
+    const sleeve = document.querySelector<HTMLElement>(".sleeve")!;
+    sleeve.style.setProperty(
+      "--arm",
+      active && !state.phase
+        ? String(Math.min(1, Math.max(0, 1 - left / (span * 60))))
+        : "0",
+    );
+    sleeve.classList.toggle("playing", !!state.end && !state.phase);
     el("phase").textContent = phases[state.phase] + " · " + state.cycle + "/4";
     choose.disabled = active || !!state.phase;
     if (active && state.id !== null) choose.value = String(state.id);
@@ -203,7 +278,7 @@ export function focusPanel() {
       ? "Pausar"
       : state.remaining
         ? "Retomar"
-        : "Iniciar";
+        : "Tocar";
     cancel.textContent = state.phase ? "Pular pausa" : "Zerar";
     cancel.disabled = !state.phase && !active;
     config.disabled = active;
@@ -220,7 +295,8 @@ export function focusPanel() {
       if (state.phase === 0) {
         state.log.push({
           end: state.end,
-          minutes: state.lengths[0],
+          minutes: state.span ?? state.lengths[0],
+          category: known.find((t) => t.id === state.id)?.category,
           id: state.id,
           title: state.task,
         });
@@ -249,6 +325,7 @@ export function focusPanel() {
       if (!state.remaining && !state.phase) {
         state.id = Number(choose.value) || null;
         state.task = choose.selectedOptions[0]?.textContent || "Foco livre";
+        state.span = state.lengths[0];
       }
       state.end = Date.now() + (state.remaining || full());
       state.remaining = 0;
@@ -292,6 +369,7 @@ export function focusPanel() {
     if (state.end || shownDay !== day(new Date())) tick();
   }, 500);
   return (tasks: Task[]) => {
+    known = tasks;
     report(tasks);
     const old = choose.value;
     choose.length = 1;

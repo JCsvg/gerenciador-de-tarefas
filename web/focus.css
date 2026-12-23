@@ -1,10 +1,10 @@
-.focus-panel,
-.activity {
-  margin: 18px 0;
-  background: #f6f1ff;
-  border: 1px solid #d3c3ed;
-  border-radius: 18px;
-  padding: 16px;
+/* Painel do Pomodoro: a continuação do gabinete do toca-discos. */
+.focus-panel {
+  background: var(--petrol);
+  color: var(--sheet);
+  padding: 8px 22px 20px;
+  margin-bottom: 22px;
+  border-top: 2px dashed #ffffff30;
 }
 .focus-title,
 .commands,
@@ -16,27 +16,35 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-#config,
-.legend,
-#stats,
-.activity small,
-#phase,
-.durations label {
-  font-size: 12px;
-  color: #695485;
+.focus-title b {
+  font: 700 22px var(--display);
+}
+#config {
+  font-size: 13px;
+  text-decoration: underline;
+}
+.durations label,
+#phase {
+  font-size: 13px;
+}
+.focus-panel select,
+.focus-panel input {
+  border: 1.5px solid #ffffff55;
+  background: var(--petrol-2);
+  color: var(--sheet);
+  padding: 8px 10px;
+  font-size: 13px;
 }
 #focus-task {
-  margin: 12px 0;
+  margin: 10px 0;
   width: 100%;
   text-overflow: ellipsis;
 }
 #clock {
-  font-size: 43px;
+  font: 900 96px/0.95 var(--display);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: -2px;
-  line-height: 1.2;
   text-align: center;
+  color: var(--mustard);
 }
 #phase,
 #news {
@@ -45,24 +53,23 @@
 }
 .commands {
   margin-top: 12px;
-  justify-content: center;
+  flex-wrap: nowrap;
 }
-.commands button,
-.durations input {
-  border-radius: 22px;
-  padding: 7px 11px;
-  background: #e6dafb;
-  font-size: 13px;
-  font-weight: 600;
+.commands button {
+  flex: 1;
+  padding: 12px;
+  font-weight: 800;
+  border: 2px solid var(--sheet);
 }
 #toggle-focus {
-  background: #432a77;
-  color: white;
-  min-width: 82px;
+  flex: 2;
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--ink);
 }
 .focus-panel button:disabled {
   cursor: default;
-  opacity: 0.5;
+  opacity: 0.45;
 }
 .durations input {
   width: 68px;
@@ -71,24 +78,84 @@
 #news:not(:empty) {
   margin-top: 10px;
 }
+.deck-actions button,
+.deck-actions select {
+  font-size: 13px;
+  padding: 6px 9px;
+  border: 1.5px solid #ffffff55;
+}
+#sync {
+  width: 100%;
+}
+#sync:empty {
+  display: none;
+}
+
+/* Ritmo de foco: calendário de 52 semanas */
+.activity {
+  margin: 26px 0 0;
+  border: 2px solid var(--ink);
+  background: var(--sheet);
+  padding: 14px 16px;
+}
+.activity .focus-title b {
+  font-size: 28px;
+}
+.legend,
+#stats,
+.activity small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#stats {
+  font-weight: 700;
+}
 .scroll-days {
   overflow-x: auto;
   padding: 4px;
   margin: 9px -4px;
 }
+.calendar {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 3px 5px;
+  min-width: 720px;
+}
+#months,
 #days {
   display: grid;
-  grid-template-rows: repeat(7, 1fr);
   grid-template-columns: repeat(52, minmax(10px, 1fr));
-  grid-auto-flow: column;
   gap: 3px;
-  min-width: 680px;
+}
+#months {
+  grid-column: 2;
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+#months span {
+  min-width: 0;
+}
+#weeknames {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+  font-size: 10px;
+  color: var(--muted);
+}
+#weeknames span {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+#days {
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
 }
 #days button,
 .legend i {
   display: inline-block;
-  border-radius: 3px;
-  background: #e4daf5;
+  background: #dbd9cc;
   aspect-ratio: 1;
 }
 .legend i {
@@ -97,22 +164,22 @@
 }
 #days [data-level="1"],
 .legend i:nth-child(2) {
-  background: #c1a5fb;
+  background: #f5c25a;
 }
 #days [data-level="2"],
 .legend i:nth-child(3) {
-  background: #996cec;
+  background: #f58a2e;
 }
 #days [data-level="3"],
 .legend i:nth-child(4) {
-  background: #6b39c8;
+  background: #cf4310;
 }
 #days [data-level="4"],
 .legend i:nth-child(5) {
-  background: #391d77;
+  background: #6e1f08;
 }
 #days button:is(:hover, [aria-current]) {
-  outline: 2px solid #291453;
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 .activity details {
@@ -122,11 +189,208 @@
 }
 .activity summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+/* Planejamento e retrospectiva */
+.studio {
+  border-top: 2px solid var(--ink);
+  padding-top: 12px;
+}
+.studio h4 {
+  font: 900 30px var(--display);
+  margin: 22px 0 4px;
+}
+.studio h5 {
+  font-weight: 800;
+  margin: 18px 0 6px;
+}
+.studio p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.studio-actions,
+#estimates > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+.studio button,
+.studio select,
+.studio input {
+  background: var(--paper);
+  padding: 6px 9px;
+  border: 1.5px solid var(--ink);
+  font-size: 13px;
+}
+.studio button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.studio input[type="number"] {
+  width: 77px;
+}
+.studio progress {
+  appearance: none;
+  height: 10px;
+  vertical-align: middle;
+  border: 1.5px solid var(--ink);
+}
+.studio progress::-webkit-progress-bar {
+  background: var(--paper);
+}
+.studio progress::-webkit-progress-value {
+  background: var(--orange);
+}
+.studio progress::-moz-progress-bar {
+  background: var(--orange);
+}
+#recap dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0 14px;
+  margin: 10px 0;
+}
+#recap dl > div {
+  border-top: 2px solid var(--ink);
+  padding: 4px 0 10px;
+  overflow-wrap: anywhere;
+}
+#recap dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+#recap dd {
+  font: 700 25px/1.1 var(--display);
+}
+#badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+#badges li {
+  background: var(--mustard);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+#projects div {
+  font-size: 12px;
+  padding: 4px 8px;
+  margin: 3px 0;
+  background: linear-gradient(90deg, #f5c25a var(--share), transparent 0);
+}
+.bars {
+  margin: 8px 0;
+  height: 104px;
+  display: flex;
+  gap: 3px;
+  align-items: end;
+}
+.bars span {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.bars span:before {
+  content: "";
+  display: block;
+  background: var(--petrol);
+  height: var(--ratio);
+}
+.bars span:after {
+  content: "\200b";
+}
+#weekdays span {
+  text-align: center;
+}
+#estimates > div {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+#estimates b {
+  flex: 1 0 140px;
+  overflow-wrap: anywhere;
+}
+#estimates span {
+  font-size: 13px;
+}
+#estimates .hint {
+  border-style: dashed;
+}
+#week {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+#week li {
+  border-top: 4px solid var(--petrol);
+  background: var(--paper);
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+#week span {
+  display: block;
+}
+
+/* Janela fixa e modo ambiente */
+#now {
+  display: none;
+}
+.focus-panel.mini,
+.ambient .focus-panel {
+  position: fixed;
+  z-index: 100;
+  bottom: 10px;
+  right: 12px;
+  width: min(340px, 92vw);
+  max-height: 92vh;
+  overflow: auto;
+  margin: 0;
+  border: 2px solid var(--ink);
+}
+.ambient .focus-panel {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  border: 0;
+  box-shadow: 0 0 0 200vmax #071b1af2;
+}
+.ambient #now {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+}
+.ambient .focus-panel:before {
+  content: "";
+  display: block;
+  width: 130px;
+  aspect-ratio: 1;
+  margin: 12px auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(var(--orange) 0 22%, transparent 23%),
+    conic-gradient(#000, #3a3833, #000, #3a3833, #000);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vinyl.spinning:before {
-    animation: spin-focus 3s linear infinite;
+  .vinyl.spinning:before,
+  .ambient .focus-panel:before {
+    animation: spin-focus 1.8s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sleeve:after {
+    transition: none;
   }
 }
 @keyframes spin-focus {
@@ -136,108 +400,10 @@
 }
 @media (max-width: 920px) {
   .focus-panel {
-    margin: 10px 0;
-    padding: 12px;
-  }
-  .focus-panel #clock {
-    font-size: 34px;
-  }
-  .commands {
-    margin: 4px 0;
+    margin-bottom: 4px;
   }
   .activity {
-    margin-bottom: 6px;
+    margin-top: 18px;
+    padding: 12px;
   }
-  .scroll-days {
-    margin-block: 6px;
-  }
-}
-.studio {
-  margin-top: 14px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-.studio summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-.studio-actions,
-#agenda > div {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 12px 0;
-}
-.studio-actions button,
-#agenda button,
-.studio select,
-.studio input {
-  background: white;
-  color: var(--violet);
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  font-size: 13px;
-}
-.studio input {
-  width: 77px;
-}
-#recap {
-  color: var(--violet);
-  font-weight: 600;
-}
-#hours {
-  margin: 10px 0;
-  height: 108px;
-  display: flex;
-  gap: 3px;
-  align-items: end;
-}
-#hours span {
-  flex: 1;
-  min-width: 0;
-  font-size: 10px;
-}
-#hours span:before {
-  content: "";
-  display: block;
-  border-radius: 6px 6px 0 0;
-  background: var(--violet);
-  height: var(--ratio);
-}
-#agenda > div {
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 8px;
-}
-#agenda b {
-  flex: 1 0 140px;
-  overflow-wrap: anywhere;
-}
-#agenda span,
-.studio p {
-  font-size: 13px;
-}
-.focus-panel.mini,
-.ambient .focus-panel {
-  position: fixed;
-  z-index: 100;
-  bottom: 10px;
-  right: 12px;
-  width: min(340px, 92vw);
-  max-height: 90vh;
-  overflow: auto;
-  box-shadow: 0 20px 60px #130e3377;
-}
-.ambient .focus-panel {
-  left: 50%;
-  top: 50%;
-  right: auto;
-  bottom: auto;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  box-shadow: 0 0 0 200vmax #1a102aed;
-}
-.ambient #clock {
-  font-size: 66px;
 }
