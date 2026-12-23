@@ -12,7 +12,7 @@ Ruby 4.0.10, Rails 8.1, TypeScript, Tailwind CSS 4, Vite e PostgreSQL 17.
 
 ## Foco e planejamento
 
-O visual segue um toca-discos e o encarte de um LP: a contagem fica no gabinete, o braço avança pelo disco durante a sessão e as tarefas da agenda são numeradas como faixas.
+O visual segue um toca-discos e o encarte de um LP: a contagem fica no gabinete, o braço avança pelo disco durante a sessão e as tarefas da agenda são numeradas como faixas. As cores são lilás, roxo e verde-limão, com tema claro e escuro que seguem o sistema até a escolha no botão do topo.
 
 | Recurso | O que faz |
 |---|---|

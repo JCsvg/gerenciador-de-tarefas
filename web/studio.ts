@@ -336,13 +336,13 @@ export function studio(
         floating = win;
         const body = win.document.body;
         body.style.cssText =
-          "font:14px system-ui;text-align:center;background:#10302f;color:#f1efe4";
+          "font:14px system-ui;text-align:center;background:#704ad4;color:#faf1ff";
         const phase = win.document.createElement("div");
         const clock = win.document.createElement("div");
         clock.style.cssText = "font:900 56px Impact,sans-serif";
         const button = win.document.createElement("button");
         button.style.cssText =
-          "background:#ff5b1f;color:#14120f;border:0;padding:8px 22px;font-weight:700";
+          "background:#d7fa8c;color:#32204d;border:0;padding:8px 22px;font-weight:700";
         body.append(phase, clock, button);
         const update = () => {
           phase.textContent = $("phase").textContent;

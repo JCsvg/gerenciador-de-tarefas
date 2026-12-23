@@ -1,7 +1,7 @@
 /* Painel do Pomodoro: a continuação do gabinete do toca-discos. */
 .focus-panel {
-  background: var(--petrol);
-  color: var(--sheet);
+  background: var(--cabinet);
+  color: var(--on-cabinet);
   padding: 8px 22px 20px;
   margin-bottom: 22px;
   border-top: 2px dashed #ffffff30;
@@ -30,8 +30,8 @@
 .focus-panel select,
 .focus-panel input {
   border: 1.5px solid #ffffff55;
-  background: var(--petrol-2);
-  color: var(--sheet);
+  background: var(--cabinet-2);
+  color: var(--on-cabinet);
   padding: 8px 10px;
   font-size: 13px;
 }
@@ -44,7 +44,7 @@
   font: 900 96px/0.95 var(--display);
   font-variant-numeric: tabular-nums;
   text-align: center;
-  color: var(--mustard);
+  color: var(--lime);
 }
 #phase,
 #news {
@@ -59,13 +59,13 @@
   flex: 1;
   padding: 12px;
   font-weight: 800;
-  border: 2px solid var(--sheet);
+  border: 2px solid var(--on-cabinet);
 }
 #toggle-focus {
   flex: 2;
-  background: var(--orange);
-  border-color: var(--orange);
-  color: var(--ink);
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--on-lime);
 }
 .focus-panel button:disabled {
   cursor: default;
@@ -94,7 +94,7 @@
 /* Ritmo de foco: calendário de 52 semanas */
 .activity {
   margin: 26px 0 0;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--rule);
   background: var(--sheet);
   padding: 14px 16px;
 }
@@ -155,7 +155,7 @@
 #days button,
 .legend i {
   display: inline-block;
-  background: #dbd9cc;
+  background: var(--heat-0);
   aspect-ratio: 1;
 }
 .legend i {
@@ -164,22 +164,22 @@
 }
 #days [data-level="1"],
 .legend i:nth-child(2) {
-  background: #f5c25a;
+  background: var(--heat-1);
 }
 #days [data-level="2"],
 .legend i:nth-child(3) {
-  background: #f58a2e;
+  background: var(--heat-2);
 }
 #days [data-level="3"],
 .legend i:nth-child(4) {
-  background: #cf4310;
+  background: var(--heat-3);
 }
 #days [data-level="4"],
 .legend i:nth-child(5) {
-  background: #6e1f08;
+  background: var(--heat-4);
 }
 #days button:is(:hover, [aria-current]) {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--rule);
   outline-offset: 1px;
 }
 .activity details {
@@ -194,7 +194,7 @@
 
 /* Planejamento e retrospectiva */
 .studio {
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--rule);
   padding-top: 12px;
 }
 .studio h4 {
@@ -222,7 +222,7 @@
 .studio input {
   background: var(--paper);
   padding: 6px 9px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--rule);
   font-size: 13px;
 }
 .studio button:disabled {
@@ -236,16 +236,16 @@
   appearance: none;
   height: 10px;
   vertical-align: middle;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--rule);
 }
 .studio progress::-webkit-progress-bar {
   background: var(--paper);
 }
 .studio progress::-webkit-progress-value {
-  background: var(--orange);
+  background: var(--violet);
 }
 .studio progress::-moz-progress-bar {
-  background: var(--orange);
+  background: var(--violet);
 }
 #recap dl {
   display: grid;
@@ -254,7 +254,7 @@
   margin: 10px 0;
 }
 #recap dl > div {
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--rule);
   padding: 4px 0 10px;
   overflow-wrap: anywhere;
 }
@@ -274,7 +274,8 @@
   list-style: none;
 }
 #badges li {
-  background: var(--mustard);
+  background: var(--lime);
+  color: var(--on-lime);
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 800;
@@ -283,7 +284,7 @@
   font-size: 12px;
   padding: 4px 8px;
   margin: 3px 0;
-  background: linear-gradient(90deg, #f5c25a var(--share), transparent 0);
+  background: linear-gradient(90deg, var(--mark) var(--share), transparent 0);
 }
 .bars {
   margin: 8px 0;
@@ -301,7 +302,7 @@
 .bars span:before {
   content: "";
   display: block;
-  background: var(--petrol);
+  background: var(--violet);
   height: var(--ratio);
 }
 .bars span:after {
@@ -334,7 +335,7 @@
   font-size: 13px;
 }
 #week li {
-  border-top: 4px solid var(--petrol);
+  border-top: 4px solid var(--violet);
   background: var(--paper);
   padding: 8px;
   overflow-wrap: anywhere;
@@ -357,13 +358,13 @@
   max-height: 92vh;
   overflow: auto;
   margin: 0;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--rule);
 }
 .ambient .focus-panel {
   inset: 50% auto auto 50%;
   translate: -50% -50%;
   border: 0;
-  box-shadow: 0 0 0 200vmax #071b1af2;
+  box-shadow: 0 0 0 200vmax var(--ambient);
 }
 .ambient #now {
   display: block;
@@ -379,8 +380,8 @@
   margin: 12px auto;
   border-radius: 50%;
   background:
-    radial-gradient(var(--orange) 0 22%, transparent 23%),
-    conic-gradient(#000, #3a3833, #000, #3a3833, #000);
+    radial-gradient(var(--lime) 0 22%, transparent 23%),
+    conic-gradient(#211935, #393049, #211935, #393049, #211935);
 }
 @media (prefers-reduced-motion: no-preference) {
   .vinyl.spinning:before,

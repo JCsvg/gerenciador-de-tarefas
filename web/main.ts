@@ -64,6 +64,7 @@ const escape = (s: string) => {
 let tasks: Task[] = [];
 get("#root").innerHTML = `
 <header><div class="wordmark">${icon("audio-lines")} Ritmo</div><span>Tarefas em faixas, foco em rotação</span>
+<button id="theme" class="theme" type="button" aria-label="Alternar entre tema claro e escuro" title="Alternar entre tema claro e escuro"></button>
 <button id="add" class="primary">${icon("plus")} Nova tarefa</button></header>
 <main>
  <aside>
@@ -282,6 +283,12 @@ function edit(stage: Stage, task?: Task) {
   };
   dialog.showModal();
 }
+get("#theme").onclick = () => {
+  const theme =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("ritmo-tema", theme);
+};
 get("#add").onclick = () => edit("todo");
 get("#close").onclick = () => dialog.close();
 get("main").oninput = draw;
