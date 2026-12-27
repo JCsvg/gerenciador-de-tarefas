@@ -19,10 +19,22 @@ class TasksTest < ActionDispatch::IntegrationTest
   end
 
   def test_reject_invalid_data
-    [{ title: ' ' }, { priority: 'Urgente' }, { status: 'other' }].each do |fields|
+    [{ title: ' ' }, { priority: 'Urgente' }, { status: 'other' }, { repeat: 'anual' }].each do |fields|
       post PATH, params: DATA.merge(fields), as: :json
       assert_response 422
     end
+  end
+
+  def test_recurring_task_schedules_the_next_one_once
+    task = Task.create!(DATA.merge(repeat: 'semanal', due_on: Date.current))
+    patch "#{PATH}/#{task.id}", params: { status: 'done', lock_version: 0 }, as: :json
+    assert_response :success
+    assert_equal '', response.parsed_body['repeat']
+    following = Task.where.not(id: task.id).sole
+    assert_equal [Date.current + 7, 'todo', 'semanal'], [following.due_on, following.status, following.repeat]
+    task.reload.update!(status: 'todo')
+    task.update!(status: 'done')
+    assert_equal 2, Task.count
   end
 
   def test_old_tab_cannot_overwrite

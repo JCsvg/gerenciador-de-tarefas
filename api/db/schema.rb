@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 1) do
+ActiveRecord::Schema[8.1].define(version: 2) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,7 +24,9 @@ ActiveRecord::Schema[8.1].define(version: 1) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "repeat", default: "", null: false
     t.check_constraint "TRIM(BOTH FROM title) <> ''::text"
+    t.check_constraint "repeat::text = ANY (ARRAY[''::character varying::text, 'diaria'::character varying::text, 'semanal'::character varying::text, 'mensal'::character varying::text])"
     t.check_constraint "priority::text = ANY (ARRAY['Alta'::character varying::text, 'Média'::character varying::text, 'Baixa'::character varying::text])"
     t.check_constraint "status::text = ANY (ARRAY['todo'::character varying::text, 'doing'::character varying::text, 'done'::character varying::text])"
   end
