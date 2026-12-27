@@ -1,4 +1,6 @@
 import { focusPanel } from "./focus";
+import { offerUndo } from "./notice";
+import { plain } from "./plan";
 import {
   createIcons,
   Columns3,
@@ -17,10 +19,21 @@ import {
   Search,
   PenLine,
   X,
+  Repeat,
 } from "lucide";
 import "./style.css";
 const stages = { todo: "A fazer", doing: "Em andamento", done: "Concluídas" };
 type Stage = keyof typeof stages;
+const demo = import.meta.env.MODE === "demo";
+const repeats: Record<string, string> = {
+  diaria: "diária",
+  semanal: "semanal",
+  mensal: "mensal",
+};
+// Etapa de antes de concluir, para "Reabrir" devolver a tarefa a ela.
+const beforeKey = "ritmo-antes" + (demo ? "-demo" : "");
+const beforeDone = (): Record<string, Stage> =>
+  JSON.parse(localStorage.getItem(beforeKey) || "{}");
 export type Task = {
   id: number;
   title: string;
@@ -30,6 +43,7 @@ export type Task = {
   status: Stage;
   priority: string;
   lock_version: number;
+  repeat?: string;
 };
 const keys = Object.keys(stages) as Stage[];
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -53,6 +67,7 @@ const icons = () =>
       Search,
       PenLine,
       X,
+      Repeat,
     },
   });
 const icon = (name: string) => '<i data-lucide="' + name + '"></i>';
@@ -88,7 +103,7 @@ get("#root").innerHTML = `
 <dialog><form class="grid gap-4"><div class="flex justify-between"><h2 class="font-bold text-xl"></h2><button type="button" id="close" aria-label="Fechar">${icon("x")}</button></div>
 <label>Título<input name="title" required maxlength="120"></label><label>Descrição<textarea name="notes" rows="3"></textarea></label>
 <label>Categoria<input name="category" required maxlength="120"></label>
-<label>Prazo<input type="date" name="due_on"></label><label>Prioridade<select name="priority"><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
+<label>Prazo<input type="date" name="due_on"></label><label>Repetir<select name="repeat"><option value="">Não repete</option><option value="diaria">Todo dia</option><option value="semanal">Toda semana</option><option value="mensal">Todo mês</option></select></label><label>Prioridade<select name="priority"><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
 <label>Etapa<select name="status">${keys.map((k) => '<option value="' + k + '">' + stages[k] + "</option>").join("")}</select></label>
 <p role="alert" class="text-red-700"></p><div class="flex justify-between"><button type="button" id="delete" class="text-red-700">${icon("trash-2")} Excluir</button><button class="primary">Salvar tarefa</button></div></form></dialog>`;
 const updateFocus = focusPanel();
@@ -145,7 +160,7 @@ function taskRow(t: Task) {
  <button class="task" aria-label="Editar tarefa"><b>${escape(t.title)}</b><small>${escape(t.notes || "")}</small></button>
  <span class="category">${escape(t.category)}</span>
  <span class="priority" data-level="${t.priority}">${icon("flag")} ${t.priority}</span>
- <time class="${deadlines.Atrasadas(t) ? "late" : ""}">${icon("calendar-days")} ${due}</time>
+ <time class="${deadlines.Atrasadas(t) ? "late" : ""}">${icon("calendar-days")} ${due}${t.repeat ? " " + icon("repeat") + " " + repeats[t.repeat] : ""}</time>
  <div class="steps">
  ${i > 0 ? '<button data-step="-1" aria-label="Voltar etapa">' + icon("arrow-left") + "</button>" : ""}
  ${i < 2 ? '<button data-step="1" aria-label="Avançar etapa">' + icon(i ? "check" : "arrow-right") + "</button>" : ""}</div>
@@ -178,10 +193,9 @@ function draw() {
   );
   const visible = tasks.filter(
     (t) =>
-      [t.title, t.notes, t.category]
-        .join(" ")
-        .toLowerCase()
-        .includes(value("search").toLowerCase()) &&
+      plain([t.title, t.notes, t.category].join(" ")).includes(
+        plain(value("search")),
+      ) &&
       (!value("priority") || t.priority === value("priority")) &&
       deadlines[period](t) &&
       (!category || category === t.category),
@@ -223,7 +237,11 @@ get("#kanban").onclick = () => {
   kanban = true;
   draw();
 };
-async function sync(method = "GET", task?: Task, data?: object) {
+async function sync(
+  method = "GET",
+  task?: Task,
+  data?: object,
+): Promise<boolean> {
   const error = get(dialog.open ? "dialog p" : "#error");
   error.textContent = "";
   try {
@@ -232,7 +250,7 @@ async function sync(method = "GET", task?: Task, data?: object) {
       dialog.close();
       updateFocus(tasks);
       draw();
-      return;
+      return true;
     }
     const res = await fetch("/api/v1/tasks" + (task ? "/" + task.id : ""), {
       method,
@@ -250,9 +268,58 @@ async function sync(method = "GET", task?: Task, data?: object) {
     tasks = await res.json();
     updateFocus(tasks);
     draw();
+    return true;
   } catch (e) {
-    error.textContent = String(e);
+    error.textContent = e instanceof Error ? e.message : String(e);
+    return false;
   }
+}
+const fields = (t: Task) => ({
+  title: t.title,
+  notes: t.notes,
+  category: t.category,
+  priority: t.priority,
+  due_on: t.due_on,
+  status: t.status,
+  repeat: t.repeat ?? "",
+});
+async function change(task: Task, data: Partial<Task>) {
+  const before = { ...task };
+  const known = new Set(tasks.map((t) => t.id));
+  if (!(await sync("PATCH", task, data))) return;
+  if (!data.status || data.status === before.status) return;
+  if (data.status === "done")
+    localStorage.setItem(
+      beforeKey,
+      JSON.stringify({ ...beforeDone(), [before.id]: before.status }),
+    );
+  const created = tasks.filter((t) => !known.has(t.id));
+  const next = created[0]?.due_on?.split("-").reverse().slice(0, 2).join("/");
+  offerUndo(
+    created.length
+      ? "Concluída. Próxima em " + next + "."
+      : data.status === "done"
+        ? "Tarefa concluída."
+        : "Tarefa movida.",
+    async () => {
+      for (const t of created) await sync("DELETE", t);
+      const current = tasks.find((t) => t.id === before.id);
+      if (current)
+        await sync("PATCH", current, {
+          status: before.status,
+          repeat: before.repeat ?? "",
+        });
+    },
+  );
+}
+async function remove(task: Task) {
+  const before = { ...task };
+  if (!(await sync("DELETE", task))) return;
+  offerUndo("Tarefa excluída.", () =>
+    demo
+      ? sync("RESTORE", undefined, before)
+      : sync("POST", undefined, fields(before)),
+  );
 }
 function edit(stage: Stage, task?: Task) {
   form.reset();
@@ -271,15 +338,19 @@ function edit(stage: Stage, task?: Task) {
   }
   get("#delete").hidden = !task;
   get("#delete").onclick = () => {
-    if (confirm("Excluir esta tarefa?")) void sync("DELETE", task);
+    if (confirm("Excluir esta tarefa?")) void remove(task);
   };
   form.onsubmit = (e) => {
     e.preventDefault();
-    void sync(
-      task ? "PATCH" : "POST",
-      task,
-      Object.fromEntries(new FormData(form)),
-    );
+    const data = Object.fromEntries(new FormData(form)) as Partial<Task>;
+    data.title = data.title?.trim();
+    data.category = data.category?.trim();
+    if (!data.title || !data.category) {
+      get("dialog p").textContent = "Escreva um título e uma categoria.";
+      return;
+    }
+    if (task) void change(task, data);
+    else void sync("POST", undefined, data);
   };
   dialog.showModal();
 }
@@ -301,13 +372,12 @@ get("#board").onclick = (e) => {
   );
   const step = Number(el.closest("button")?.dataset.step);
   if (task && el.closest("[data-finish]"))
-    void sync("PATCH", task, {
-      status: task.status === "done" ? "todo" : "done",
+    void change(task, {
+      status:
+        task.status === "done" ? (beforeDone()[task.id] ?? "todo") : "done",
     });
   else if (task && step)
-    void sync("PATCH", task, {
-      status: keys[keys.indexOf(task.status) + step],
-    });
+    void change(task, { status: keys[keys.indexOf(task.status) + step] });
   else if (task || el.closest("button"))
     edit(section.dataset.stage as Stage, task);
 };
@@ -323,7 +393,37 @@ get("#board").ondrop = (e) => {
     (t) => t.id === Number(e.dataTransfer?.getData("text/plain")),
   );
   const status = (e.target as HTMLElement).closest("section")?.dataset.stage;
-  if (task && status) void sync("PATCH", task, { status });
+  if (task && status && status !== task.status)
+    void change(task, { status: status as Stage });
 };
+// Só a demo tem exemplo para restaurar. O desfazer guarda o que havia antes.
+if (demo) {
+  const stored = [
+    "ritmo-demo-tasks",
+    "ritmo-focus-1-demo",
+    "ritmo-focus-1-demo-estimate",
+    beforeKey,
+  ];
+  const button = document.createElement("button");
+  button.id = "restore";
+  button.type = "button";
+  button.textContent = "Restaurar exemplo";
+  button.onclick = () => {
+    const snapshot = stored.map((k) => [k, localStorage.getItem(k)]);
+    sessionStorage.setItem("ritmo-desfazer", JSON.stringify(snapshot));
+    for (const k of stored) localStorage.removeItem(k);
+    location.reload();
+  };
+  get(".workspace").append(button);
+  const snapshot = sessionStorage.getItem("ritmo-desfazer");
+  sessionStorage.removeItem("ritmo-desfazer");
+  if (snapshot)
+    offerUndo("Exemplo restaurado.", () => {
+      for (const [k, v] of JSON.parse(snapshot) as [string, string | null][])
+        if (v === null) localStorage.removeItem(k);
+        else localStorage.setItem(k, v);
+      location.reload();
+    });
+}
 icons();
 void sync();

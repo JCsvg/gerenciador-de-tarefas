@@ -21,7 +21,10 @@ O visual segue um toca-discos e o encarte de um LP: a contagem fica no gabinete,
 | Retrospectiva | Ano ou mês: tempo, hora e dia da semana mais produtivos, sequência, categorias, conquistas e meta semanal |
 | Estimado e realizado | Minutos previstos contra feitos, com sugestão pela mediana de tarefas anteriores |
 | Semana planejada | Distribui os ciclos em 7 dias por prazo e prioridade, contando as pausas |
-| Estudar juntos | Um link leva a mesma hora de término, e quem abre pode entrar na contagem |
+| Estudar juntos | Um link leva a mesma hora de término: quem cria já começa a contar e quem abre pode entrar |
+| Aviso no fim | Som e notificação do navegador quando o foco ou a pausa terminam, ligado no botão "Avisar no fim" |
+| Tarefa recorrente | Diária, semanal ou mensal: ao concluir, nasce a próxima com o novo prazo |
+| Desfazer | Exclusão, conclusão e mudança de etapa voltam atrás por 10 segundos |
 | Janela flutuante | Fica sobre as outras abas nos navegadores com Document Picture-in-Picture (Chrome e Edge). Nos demais, o painel fica fixo na página |
 | Ambiente | Tela de concentração com chuva, cafeteria, biblioteca ou música, gerados no navegador |
 
@@ -47,7 +50,7 @@ Abra [localhost:8103](http://localhost:8103). Aguarde as migrações e os dados 
 1. Clique em **Nova tarefa**, escolha categoria, prioridade e prazo. Em **Agenda**, o círculo à esquerda conclui ou reabre a tarefa.
 2. Busque pelo título, categoria ou descrição e combine a busca com os filtros de categoria, prioridade e prazo.
 3. Em **Quadro**, arraste o cartão para outra coluna ou use as setas do cartão. O disco de progresso considera todas as tarefas, inclusive as ocultas por filtros.
-4. Abra o título para editar ou excluir. A exclusão pede confirmação.
+4. Abra o título para editar ou excluir. A exclusão pede confirmação e pode ser desfeita. Na demo, **Restaurar exemplo** volta às tarefas iniciais com prazos em volta de hoje.
 
 ### O que acontece ao mover um cartão?
 

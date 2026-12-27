@@ -18,8 +18,33 @@ export const day = (date: Date) => date.toLocaleDateString("sv-SE");
 const rank = ["Alta", "Média", "Baixa"];
 export const byUrgency = (a: Item, b: Item) =>
   Number(a.status === "done") - Number(b.status === "done") ||
-  (a.due_on ?? "9999").localeCompare(b.due_on ?? "9999") ||
+  (a.due_on || "9999").localeCompare(b.due_on || "9999") ||
   rank.indexOf(a.priority) - rank.indexOf(b.priority);
+
+/** Minúsculas e sem acento, para a busca. */
+export const plain = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+/** Próxima data de uma tarefa recorrente, sempre depois de hoje. */
+export function nextDue(due: string | null, repeat: string, today: Date) {
+  const base = new Date((due || day(today)) + "T12:00");
+  const step = (n: number) => {
+    const date = new Date(base);
+    if (repeat === "mensal") {
+      date.setDate(1);
+      date.setMonth(base.getMonth() + n);
+      const last = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+      date.setDate(Math.min(base.getDate(), last.getDate()));
+    } else date.setDate(base.getDate() + n * (repeat === "semanal" ? 7 : 1));
+    return day(date);
+  };
+  let n = 1;
+  while (step(n) <= day(today)) n++;
+  return step(n);
+}
 
 /** Distribui os ciclos pendentes em 7 dias. As pausas entram no tempo do dia. */
 export function weekPlan<T extends Item>(

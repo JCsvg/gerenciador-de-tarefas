@@ -1,3 +1,4 @@
+import { alarmOn, setAlarm } from "./alarm";
 import type { Task } from "./main";
 import {
   byUrgency,
@@ -57,7 +58,7 @@ export function studio(
   history.append(container);
   const row = document.createElement("div");
   row.className = "studio-actions deck-actions";
-  row.innerHTML = `<button id="mini">Flutuar</button><button id="ambient" aria-pressed="false">Ambiente</button><select id="sound" aria-label="Som ambiente">${Object.entries(
+  row.innerHTML = `<button id="alarm" aria-pressed="${alarmOn()}">Avisar no fim</button><button id="mini">Flutuar</button><button id="ambient" aria-pressed="false">Ambiente</button><select id="sound" aria-label="Som ambiente">${Object.entries(
     sounds,
   )
     .map(([k, v]) => `<option value="${k}">${v}</option>`)
@@ -65,6 +66,10 @@ export function studio(
       "",
     )}</select><button id="room">Estudar juntos</button><button id="join" hidden>Entrar na contagem</button><small id="sync"></small><time id="now"></time>`;
   panel.append(row);
+  $("alarm").onclick = () => {
+    setAlarm(!alarmOn());
+    $("alarm").setAttribute("aria-pressed", String(alarmOn()));
+  };
   const estKey = storage + "-estimate";
   const goalKey = storage + "-goal";
   // A demo já vem com estimativas, para a semana planejada ter o que distribuir.
@@ -425,6 +430,8 @@ export function studio(
           ":" +
           String(remaining % 60).padStart(2, "0")
         : "Sessão compartilhada encerrada";
+    if (clock.phase && remaining > 0)
+      $("sync").textContent += ". Sua pausa continua.";
   }
   $("join").onclick = () => {
     if (end > Date.now()) join(end);
@@ -435,6 +442,10 @@ export function studio(
     sync();
   });
   share.onclick = async () => {
+    // Quem chama a sala entra nela: o próprio relógio começa junto.
+    const idle = !get().phase && !get().end;
+    if (idle && !get().remaining && end > Date.now() + 1000) join(end);
+    else if (idle) $("toggle-focus").click();
     const clock = get();
     end =
       clock.end && !clock.phase
@@ -446,6 +457,7 @@ export function studio(
     try {
       await navigator.clipboard.writeText(link);
       share.textContent = "Link copiado";
+      setTimeout(() => (share.textContent = "Estudar juntos"), 2500);
     } catch {
       window.prompt("Link para a mesma contagem", link);
     }

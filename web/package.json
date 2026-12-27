@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "demo": "vite build --mode demo --base ./ --outDir build/demo",
-    "test": "npm run demo && node --test --test-concurrency=1 plan.test.mjs focus.test.mjs"
+    "test": "npm run demo && node --test --test-concurrency=1 plan.test.mjs focus.test.mjs fixes.test.mjs"
   },
   "keywords": [],
   "author": "",
