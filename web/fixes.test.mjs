@@ -63,6 +63,10 @@ async function open(width = 1280, hash = "") {
   await p.waitForSelector("article");
   return p;
 }
+// Na demo o salvamento é assíncrono: espera a tela mostrar antes de seguir.
+const see = (p, selector) => p.waitForSelector(selector);
+const gone = (p, selector) =>
+  p.waitForSelector(selector, { state: "detached" });
 const count = (p) => p.locator("#summary").innerText();
 const stage = (p, id) =>
   p.locator(`article[data-id="${id}"]`).getAttribute("class");
@@ -72,6 +76,7 @@ async function create(p, title, extra = {}) {
   for (const [name, value] of Object.entries(extra))
     await p.locator(`dialog [name=${name}]`).selectOption(value);
   await p.click("form .primary");
+  if (title.trim()) await p.waitForSelector("dialog", { state: "hidden" });
 }
 
 test("título só com espaços é recusado", async () => {
@@ -121,8 +126,9 @@ test("exemplo não editado ganha datas novas, o editado é preservado", async ()
 test("reabrir devolve a tarefa à etapa em que estava", async () => {
   const p = await open();
   await p.click('article[data-id="2"] [data-finish]');
+  await see(p, 'article[data-id="2"].done');
   await p.click('article[data-id="2"] [data-finish]');
-  assert.equal(await stage(p, 2), "doing");
+  await see(p, 'article[data-id="2"].doing');
 });
 
 test("duração fora do limite é explicada", async () => {
@@ -164,10 +170,12 @@ test("desfazer traz de volta exclusão e conclusão", async () => {
   await p.waitForSelector("#undo:not([hidden])");
   assert.equal(await count(p), "1 de 5 concluídas");
   await p.click("#undo button");
+  await see(p, 'article[data-id="3"]');
   assert.equal(await count(p), "1 de 6 concluídas");
   await p.click('article[data-id="2"] [data-finish]');
+  await see(p, 'article[data-id="2"].done');
   await p.click("#undo button");
-  assert.equal(await stage(p, 2), "doing");
+  await see(p, 'article[data-id="2"].doing');
   assert.equal(
     await p.evaluate(() => document.documentElement.scrollWidth),
     390,
@@ -179,6 +187,7 @@ test("concluir tarefa recorrente cria a próxima e desfazer remove", async () =>
   const p = await open(390);
   await create(p, "Regar", { repeat: "diaria" });
   await p.click('article:has-text("Regar") [data-finish]');
+  await see(p, "#undo:not([hidden])");
   assert.equal(await p.locator('article:has-text("Regar")').count(), 2);
   assert.equal(await count(p), "2 de 8 concluídas");
   assert.match(await p.locator("#undo span").innerText(), /Próxima em 15\/05/);
@@ -187,6 +196,8 @@ test("concluir tarefa recorrente cria a próxima e desfazer remove", async () =>
     /diária/,
   );
   await p.click("#undo button");
+  await gone(p, 'article.done:has-text("Regar")');
+  await see(p, 'article.todo:has-text("Regar"):has-text("diária")');
   assert.equal(await p.locator('article:has-text("Regar")').count(), 1);
   assert.equal(await count(p), "1 de 7 concluídas");
   assert.match(await p.locator('article:has-text("Regar")').innerText(), /diá/);

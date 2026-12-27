@@ -338,7 +338,7 @@ function edit(stage: Stage, task?: Task) {
   }
   get("#delete").hidden = !task;
   get("#delete").onclick = () => {
-    if (confirm("Excluir esta tarefa?")) void remove(task);
+    if (task && confirm("Excluir esta tarefa?")) void remove(task);
   };
   form.onsubmit = (e) => {
     e.preventDefault();
