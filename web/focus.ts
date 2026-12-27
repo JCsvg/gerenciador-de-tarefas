@@ -1,3 +1,4 @@
+import { ring, unlock } from "./alarm";
 import { studio } from "./studio";
 import type { Task } from "./main";
 import "./focus.css";
@@ -119,6 +120,9 @@ export function focusPanel() {
     shownDay = "",
     known: Task[] = [];
   const title = document.title;
+  // Um temporizador único no horário exato: em aba oculta, o intervalo atrasa.
+  let alarm = 0,
+    alarmAt = 0;
   const report = studio(
     panel,
     history,
@@ -250,6 +254,11 @@ export function focusPanel() {
     scroller.scrollLeft = scroller.scrollWidth;
   }
   function render() {
+    if (state.end !== alarmAt) {
+      clearTimeout(alarm);
+      alarmAt = state.end;
+      if (alarmAt) alarm = window.setTimeout(tick, alarmAt - Date.now() + 50);
+    }
     const active = !!(state.end || state.remaining);
     const left = Math.ceil(
       (state.end ? state.end - Date.now() : state.remaining || full()) / 1000,
@@ -292,6 +301,13 @@ export function focusPanel() {
   }
   function tick() {
     if (state.end && Date.now() >= state.end) {
+      // Quem reabre a página muito depois não recebe o aviso atrasado.
+      if (Date.now() - state.end < 90000)
+        ring(
+          state.phase
+            ? "Pausa concluída. Hora de focar."
+            : "Foco concluído. Hora da pausa.",
+        );
       if (state.phase === 0) {
         state.log.push({
           end: state.end,
@@ -316,6 +332,7 @@ export function focusPanel() {
     render();
   }
   toggle.onclick = () => {
+    unlock();
     tick();
     el("news").textContent = "";
     if (state.end) {
@@ -348,7 +365,9 @@ export function focusPanel() {
   inputs.forEach((input, i) => {
     input.value = String(state.lengths[i]);
     input.onchange = () => {
-      if (input.validity.valid && input.value && !state.end && !state.remaining)
+      const valid = input.validity.valid && !!input.value;
+      el("news").textContent = valid ? "" : "Use de 1 a 120 minutos.";
+      if (valid && !state.end && !state.remaining)
         state.lengths[i] = Number(input.value);
       input.value = String(state.lengths[i]);
       save();

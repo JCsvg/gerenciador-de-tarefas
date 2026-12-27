@@ -37,6 +37,6 @@ class TasksController < ActionController::API
   private
 
   def fields
-    params.permit(:title, :notes, :category, :priority, :due_on, :status)
+    params.permit(:title, :notes, :category, :priority, :due_on, :status, :repeat)
   end
 end

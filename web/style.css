@@ -604,3 +604,41 @@ dialog select {
 .theme + .primary {
   margin-left: 0;
 }
+
+/* Desfazer e restaurar exemplo */
+#undo {
+  position: fixed;
+  z-index: 120;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-size: 14px;
+  box-shadow: 4px 4px 0 var(--rule);
+}
+#undo[hidden] {
+  display: none;
+}
+#undo button {
+  background: var(--lime);
+  color: var(--on-lime);
+  font-weight: 800;
+  padding: 6px 12px;
+}
+#restore {
+  display: block;
+  margin: 34px 0 0 auto;
+  padding: 7px 12px;
+  font-size: 13px;
+  border: 2px solid var(--rule);
+}
+article time svg.lucide-repeat {
+  margin-left: 5px;
+}

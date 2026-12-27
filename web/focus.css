@@ -408,3 +408,10 @@
     padding: 12px;
   }
 }
+
+.deck-actions #alarm[aria-pressed="true"] {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--on-lime);
+  font-weight: 700;
+}
